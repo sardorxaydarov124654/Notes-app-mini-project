@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notely — Modern Notes App</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <div class="brand">
+        <span class="brand-logo">📝</span>
+        <h1>Notely</h1>
+      </div>
+      <button id="menu-toggle" class="icon-btn" aria-label="Toggle navigation">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-logo">📝</span>
+          <h1>Notely</h1>
+        </div>
+        <button id="close-sidebar" class="icon-btn mobile-only" aria-label="Close navigation">
+          &times;
+        </button>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="sidebar-new-note-btn">
+        <span>+ New Note</span>
+      </button>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-link active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-link" data-view="notes" data-filter="all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>All Notes</span>
+        </button>
+
+        <button class="nav-link" data-view="notes" data-filter="pinned">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="17" x2="12" y2="22"></line>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-.89 1.79l-1.78.9A2 2 0 0 0 5 15.24z"></path>
+          </svg>
+          <span>Pinned Notes</span>
+        </button>
+      </nav>
+
+      <!-- Category Quick Filter Section -->
+      <div class="sidebar-section">
+        <h3>Categories</h3>
+        <ul id="category-filter-list" class="category-list">
+          <li><button class="category-filter-btn active" data-category="all">All Categories</button></li>
+          <li><button class="category-filter-btn" data-category="Personal">Personal</button></li>
+          <li><button class="category-filter-btn" data-category="Work">Work</button></li>
+          <li><button class="category-filter-btn" data-category="Study">Study</button></li>
+          <li><button class="category-filter-btn" data-category="Ideas">Ideas</button></li>
+          <li><button class="category-filter-btn" data-category="Other">Other</button></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>LocalStorage Enabled</p>
+        <small>Saved securely in browser.</small>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- ================= VIEW 1: DASHBOARD ================= -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <div>
+            <h2>Dashboard</h2>
+            <p class="subtitle">Welcome back! Here's an overview of your notes.</p>
+          </div>
+          <button class="btn btn-primary" id="dash-new-note-btn">+ Create Note</button>
+        </header>
+
+        <!-- Summary Metric Cards -->
+        <div class="summary-grid">
+          <article class="card summary-card">
+            <div class="card-label">Total Notes</div>
+            <div class="card-value" id="stat-total">0</div>
+          </article>
+          <article class="card summary-card">
+            <div class="card-label">Pinned Notes</div>
+            <div class="card-value" id="stat-pinned">0</div>
+          </article>
+          <article class="card summary-card">
+            <div class="card-label">Categories</div>
+            <div class="card-value">5</div>
+          </article>
+        </div>
+
+        <!-- Recent Notes Section -->
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Recent Notes</h3>
+            <button class="btn-link" data-action="go-to-all">View All &rarr;</button>
+          </div>
+          <div id="recent-notes-grid" class="notes-grid">
+            <p class="empty-state">No notes found. Create your first note!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: NOTES LIST (All / Pinned / Category) ================= -->
+      <section id="view-notes" class="view">
+        <header class="view-header">
+          <div>
+            <h2 id="notes-view-title">All Notes</h2>
+            <p class="subtitle" id="notes-view-subtitle">Manage, search, and organize your thoughts.</p>
+          </div>
+          <button class="btn btn-primary" data-goto="editor">+ New Note</button>
+        </header>
+
+        <!-- Search & Sort Controls Bar -->
+        <div class="card controls-card">
+          <div class="controls-grid">
+            <div class="form-group search-group">
+              <input type="search" id="search-input" placeholder="Search by title or content..." />
+            </div>
+            <div class="form-group">
+              <select id="sort-by">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="updated-desc">Last Updated</option>
+                <option value="title-asc">Title (A-Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Grid Container -->
+        <div id="notes-grid" class="notes-grid">
+          <!-- Injected dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: NOTE EDITOR (Create / Edit) ================= -->
+      <section id="view-editor" class="view">
+        <header class="view-header">
+          <div>
+            <h2 id="editor-heading">Create Note</h2>
+            <p class="subtitle">Write down your ideas, tasks, or reminders.</p>
+          </div>
+        </header>
+
+        <div class="card editor-card">
+          <form id="note-form" novalidate>
+            <input type="hidden" id="note-id" />
+
+            <div class="form-row">
+              <div class="form-group flex-grow">
+                <label for="note-title">Title *</label>
+                <input type="text" id="note-title" placeholder="Note title..." required />
+                <small class="error-msg" id="error-title"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="note-category">Category *</label>
+                <select id="note-category" required>
+                  <option value="Personal">Personal</option>
+                  <option value="Work">Work</option>
+                  <option value="Study">Study</option>
+                  <option value="Ideas">Ideas</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="note-content">Content *</label>
+              <textarea id="note-content" rows="10" placeholder="Start typing your note here..." required></textarea>
+              <small class="error-msg" id="error-content"></small>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="cancel-editor-btn" class="btn btn-secondary">Cancel</button>
+              <button type="submit" id="save-note-btn" class="btn btn-primary">Save Note</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
